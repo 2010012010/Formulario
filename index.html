@@ -1,0 +1,94 @@
+let datos = {
+    persona: {},
+    familiares: [],
+    condiciones: [],
+    internamientos: []
+};
+
+function nextPage(num) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById("page" + num).classList.add("active");
+
+    actualizarProgreso(num);
+
+    if(num === 2) guardarPersona();
+}
+
+function prevPage(num) {
+    nextPage(num);
+}
+
+function actualizarProgreso(pagina) {
+    let porcentaje = (pagina - 1) * 25;
+    document.getElementById("progressBar").style.width = porcentaje + "%";
+}
+
+function guardarPersona() {
+    datos.persona = {
+        nombre: nombre.value,
+        apellido: apellido.value,
+        edad: edad.value,
+        cedula: cedula.value
+    };
+}
+
+// -------- Render con eliminar --------
+function renderLista(id, lista, tipo) {
+    let ul = document.getElementById(id);
+    ul.innerHTML = "";
+
+    lista.forEach((item, index) => {
+        let li = document.createElement("li");
+        li.className = "list-group-item";
+
+        li.innerHTML = `
+            ${Object.values(item).join(" - ")}
+            <button class="btn btn-danger btn-sm" onclick="eliminar('${tipo}', ${index})">X</button>
+        `;
+
+        ul.appendChild(li);
+    });
+}
+
+function eliminar(tipo, index) {
+    datos[tipo].splice(index, 1);
+
+    if(tipo === "familiares") renderLista("listaFamiliares", datos.familiares, tipo);
+    if(tipo === "condiciones") renderLista("listaCondiciones", datos.condiciones, tipo);
+    if(tipo === "internamientos") renderLista("listaInternamientos", datos.internamientos, tipo);
+}
+
+// -------- Agregar --------
+function agregarFamiliar() {
+    datos.familiares.push({
+        nombre: famNombre.value,
+        parentesco: parentesco.value,
+        edad: famEdad.value
+    });
+
+    renderLista("listaFamiliares", datos.familiares, "familiares");
+}
+
+function agregarCondicion() {
+    datos.condiciones.push({
+        enfermedad: enfermedad.value,
+        tiempo: tiempo.value
+    });
+
+    renderLista("listaCondiciones", datos.condiciones, "condiciones");
+}
+
+function agregarInternamiento() {
+    datos.internamientos.push({
+        fecha: fecha.value,
+        centro: centro.value,
+        diagnostico: diagnostico.value
+    });
+
+    renderLista("listaInternamientos", datos.internamientos, "internamientos");
+}
+
+function mostrarResumen() {
+    nextPage(5);
+    document.getElementById("resultado").textContent = JSON.stringify(datos, null, 2);
+}
